@@ -4,7 +4,7 @@ Last Updated: 2026-12-30
 
 ## Listing Metadata
 - **Name:** AI Privacy Guard
-- **Version:** `0.1.0`
+- **Version:** `0.1.1`
 - **Category:** Productivity / Privacy & Security
 - **Short Description:** Local-only privacy shield that masks emails, phones, cards, API keys, and custom secrets before prompts leave your browser.
 
@@ -28,4 +28,5 @@ Before you send a prompt, AI Privacy Guard scans the message directly on your de
 - Placeholder maps stay strictly in isolated-world memory (never `window.sessionStorage`) and are never uploaded.
 
 ## Version History
+- **`0.1.1` (2026-12-30)**: Security hardening — isolated-world memory map (removed `sessionStorage`), fail-closed composer replacement, single-pass span engine, expanded secret detection, serialized counter, dropped extra `host_permissions`.
 - **`0.1.0` (2026-12-30)**: Initial MV3 release with email, API key, phone, Luhn card, IP, and custom term masking plus local reply restoration.

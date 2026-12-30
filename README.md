@@ -7,7 +7,7 @@
 Manifest V3 · Zero cloud · Zero telemetry · MIT
 
 <p>
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-0a0a0a?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.1-0a0a0a?style=flat-square" />
   <img alt="Manifest" src="https://img.shields.io/badge/Chrome%20Extension-MV3-0a0a0a?style=flat-square" />
   <img alt="Privacy" src="https://img.shields.io/badge/telemetry-none-0a0a0a?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square" />

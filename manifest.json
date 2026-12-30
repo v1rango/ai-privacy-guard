@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Privacy Guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-only privacy shield that masks emails, phones, cards, API keys, and custom secrets before prompts leave your browser.",
   "permissions": ["storage"],
   "icons": {
