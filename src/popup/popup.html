@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Privacy Guard</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="head">
+      <div class="brand">
+        <span class="shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <div>
+          <h1>AI Privacy Guard</h1>
+          <p class="sub">Local-only prompt shield</p>
+        </div>
+      </div>
+      <button id="powerBtn" class="switch on" type="button" role="switch" aria-checked="true" aria-label="Toggle protection"></button>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-val" id="totalMasked">0</span>
+        <span class="stat-lbl">Items masked</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val" id="statusWord">Active</span>
+        <span class="stat-lbl">Mode · Local</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Protect before sending</div>
+      <div class="toggles" id="toggles">
+        <label class="row"><span>Emails</span><input type="checkbox" data-cat="emails" checked /></label>
+        <label class="row"><span>API Keys &amp; Tokens</span><input type="checkbox" data-cat="apiKeys" checked /></label>
+        <label class="row"><span>Phone Numbers</span><input type="checkbox" data-cat="phones" checked /></label>
+        <label class="row"><span>Credit Cards (Luhn)</span><input type="checkbox" data-cat="cards" checked /></label>
+        <label class="row"><span>IP Addresses</span><input type="checkbox" data-cat="ips" checked /></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Custom words / secrets</div>
+      <form id="termForm" class="term-form">
+        <input id="termInput" type="text" placeholder="e.g. Project Orion" autocomplete="off" />
+        <button type="submit" class="add-btn">Add</button>
+      </form>
+      <div id="termList" class="term-list"></div>
+    </section>
+
+    <footer class="foot">
+      <span>GPT Dots · Meta Muse · Claude · Gemini</span>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
