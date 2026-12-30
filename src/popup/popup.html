@@ -43,13 +43,14 @@
         <label class="row"><span>Phone Numbers</span><input type="checkbox" data-cat="phones" checked /></label>
         <label class="row"><span>Credit Cards (Luhn)</span><input type="checkbox" data-cat="cards" checked /></label>
         <label class="row"><span>IP Addresses</span><input type="checkbox" data-cat="ips" checked /></label>
+        <label class="row"><span>Custom Terms</span><input type="checkbox" data-cat="custom" checked /></label>
       </div>
     </section>
 
     <section class="card">
       <div class="card-title">Custom words / secrets</div>
       <form id="termForm" class="term-form">
-        <input id="termInput" type="text" placeholder="e.g. Project Orion" autocomplete="off" />
+        <input id="termInput" type="text" dir="auto" aria-label="Custom word or secret" placeholder="e.g. Project Orion" autocomplete="off" />
         <button type="submit" class="add-btn">Add</button>
       </form>
       <div id="termList" class="term-list"></div>

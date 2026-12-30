@@ -39,15 +39,20 @@ function render() {
   for (const term of state.customTerms) {
     const chip = document.createElement('span');
     chip.className = 'chip';
+    chip.setAttribute('dir', 'auto');
     chip.textContent = term;
     const rm = document.createElement('button');
     rm.type = 'button';
     rm.textContent = '×';
     rm.setAttribute('aria-label', `Remove ${term}`);
     rm.addEventListener('click', async () => {
-      state.customTerms = state.customTerms.filter((t) => t !== term);
-      await chrome.storage.local.set({ customTerms: state.customTerms });
-      render();
+      try {
+        state.customTerms = state.customTerms.filter((t) => t !== term);
+        await chrome.storage.local.set({ customTerms: state.customTerms });
+        render();
+      } catch (_) {
+        /* ignore storage errors */
+      }
     });
     chip.appendChild(rm);
     termList.appendChild(chip);
@@ -55,20 +60,33 @@ function render() {
 }
 
 async function init() {
-  const data = await chrome.storage.local.get(['enabled', 'categories', 'customTerms', 'totalMasked']);
-  state = {
-    enabled: data.enabled !== false,
-    categories: { ...DEFAULT_CATEGORIES, ...(data.categories || {}) },
-    customTerms: Array.isArray(data.customTerms) ? data.customTerms : [],
-    totalMasked: Number(data.totalMasked) || 0,
-  };
+  try {
+    const data = await chrome.storage.local.get(['enabled', 'categories', 'customTerms', 'totalMasked']);
+    state = {
+      enabled: data.enabled !== false,
+      categories: { ...DEFAULT_CATEGORIES, ...(data.categories || {}) },
+      customTerms: Array.isArray(data.customTerms) ? data.customTerms : [],
+      totalMasked: Number(data.totalMasked) || 0,
+    };
+  } catch (_) {
+    /* keep defaults */
+  }
   render();
 }
 
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes.totalMasked) state.totalMasked = Number(changes.totalMasked.newValue) || 0;
+  if (changes.enabled) state.enabled = changes.enabled.newValue !== false;
+  if (changes.categories) state.categories = { ...DEFAULT_CATEGORIES, ...(changes.categories.newValue || {}) };
+  if (changes.customTerms) state.customTerms = Array.isArray(changes.customTerms.newValue) ? changes.customTerms.newValue : [];
+  render();
+});
+
 powerBtn.addEventListener('click', async () => {
-  state.enabled = !state.enabled;
-  await chrome.storage.local.set({ enabled: state.enabled });
   try {
+    state.enabled = !state.enabled;
+    await chrome.storage.local.set({ enabled: state.enabled });
     await chrome.runtime.sendMessage({ type: 'SYNC_BADGE' });
   } catch (_) {
     /* ignore */
@@ -78,8 +96,12 @@ powerBtn.addEventListener('click', async () => {
 
 for (const cb of checkboxes) {
   cb.addEventListener('change', async () => {
-    state.categories[cb.dataset.cat] = cb.checked;
-    await chrome.storage.local.set({ categories: state.categories });
+    try {
+      state.categories[cb.dataset.cat] = cb.checked;
+      await chrome.storage.local.set({ categories: state.categories });
+    } catch (_) {
+      /* ignore */
+    }
   });
 }
 
@@ -88,8 +110,12 @@ termForm.addEventListener('submit', async (e) => {
   const value = termInput.value.trim();
   if (value.length < 2) return;
   if (!state.customTerms.some((t) => t.toLowerCase() === value.toLowerCase())) {
-    state.customTerms.push(value);
-    await chrome.storage.local.set({ customTerms: state.customTerms });
+    try {
+      state.customTerms.push(value);
+      await chrome.storage.local.set({ customTerms: state.customTerms });
+    } catch (_) {
+      /* ignore */
+    }
   }
   termInput.value = '';
   render();

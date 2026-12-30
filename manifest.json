@@ -4,14 +4,6 @@
   "version": "0.1.0",
   "description": "Local-only privacy shield that masks emails, phones, cards, API keys, and custom secrets before prompts leave your browser.",
   "permissions": ["storage"],
-  "host_permissions": [
-    "https://chatgpt.com/*",
-    "https://chat.openai.com/*",
-    "https://muse.ai/*",
-    "https://www.meta.ai/*",
-    "https://claude.ai/*",
-    "https://gemini.google.com/*"
-  ],
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",

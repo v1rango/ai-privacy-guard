@@ -1,6 +1,6 @@
 /**
  * AI Privacy Guard — Background service worker (ephemeral-safe, MV3).
- * No mutable global state: reads/writes chrome.storage.local on every event.
+ * Serializes counter writes, validates numeric payloads, and restores badge on startup.
  */
 'use strict';
 
@@ -16,8 +16,9 @@ const DEFAULT_SETTINGS = {
   },
   customTerms: [],
   totalMasked: 0,
-  sessionMasked: 0,
 };
+
+let counterChain = Promise.resolve();
 
 async function updateBadge(count, enabled) {
   if (!enabled) {
@@ -25,16 +26,35 @@ async function updateBadge(count, enabled) {
     await chrome.action.setBadgeBackgroundColor({ color: '#525252' });
     return;
   }
-  const text = count > 0 ? (count > 99 ? '99+' : String(count)) : '';
+  const safe = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+  const text = safe > 0 ? (safe > 99 ? '99+' : String(safe)) : '';
   await chrome.action.setBadgeText({ text });
   await chrome.action.setBadgeBackgroundColor({ color: '#0A0A0A' });
 }
 
+async function syncBadgeFromStorage() {
+  const data = await chrome.storage.local.get(['enabled', 'totalMasked']);
+  await updateBadge(data.totalMasked || 0, data.enabled !== false);
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   const existing = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
-  const next = { ...DEFAULT_SETTINGS, ...existing };
+  const next = {
+    ...DEFAULT_SETTINGS,
+    ...existing,
+    categories: {
+      ...DEFAULT_SETTINGS.categories,
+      ...(existing.categories && typeof existing.categories === 'object' ? existing.categories : {}),
+    },
+    customTerms: Array.isArray(existing.customTerms) ? existing.customTerms : [],
+    totalMasked: Number.isSafeInteger(existing.totalMasked) && existing.totalMasked >= 0 ? existing.totalMasked : 0,
+  };
   await chrome.storage.local.set(next);
-  await updateBadge(next.totalMasked || 0, next.enabled);
+  await updateBadge(next.totalMasked, next.enabled);
+});
+
+chrome.runtime.onStartup.addListener(async () => {
+  await syncBadgeFromStorage();
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -43,19 +63,29 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   (async () => {
     try {
       if (message.type === 'MASKED_EVENT') {
-        const added = Number(message.count) || 0;
-        const data = await chrome.storage.local.get(['enabled', 'totalMasked', 'sessionMasked']);
-        const totalMasked = (data.totalMasked || 0) + added;
-        const sessionMasked = (data.sessionMasked || 0) + added;
-        await chrome.storage.local.set({ totalMasked, sessionMasked });
-        await updateBadge(totalMasked, data.enabled !== false);
-        sendResponse({ ok: true, totalMasked, sessionMasked });
+        const added = Number(message.count);
+        if (!Number.isSafeInteger(added) || added <= 0 || added > 10000) {
+          sendResponse({ ok: false, error: 'invalid_count' });
+          return;
+        }
+        const result = await new Promise((resolve, reject) => {
+          counterChain = counterChain
+            .then(async () => {
+              const data = await chrome.storage.local.get(['enabled', 'totalMasked']);
+              const prev = Number.isSafeInteger(data.totalMasked) && data.totalMasked >= 0 ? data.totalMasked : 0;
+              const totalMasked = prev + added;
+              await chrome.storage.local.set({ totalMasked });
+              await updateBadge(totalMasked, data.enabled !== false);
+              resolve(totalMasked);
+            })
+            .catch(reject);
+        });
+        sendResponse({ ok: true, totalMasked: result });
         return;
       }
 
       if (message.type === 'SYNC_BADGE') {
-        const data = await chrome.storage.local.get(['enabled', 'totalMasked']);
-        await updateBadge(data.totalMasked || 0, data.enabled !== false);
+        await syncBadgeFromStorage();
         sendResponse({ ok: true });
         return;
       }

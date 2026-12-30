@@ -78,8 +78,8 @@ node --test tests/engine.test.mjs
 ## Privacy Guarantee
 
 - **No servers, no accounts, no analytics.**
-- **Scoped permissions only:** `storage` + the 6 supported AI assistant domains (no `<all_urls>`).
-- **Tab-local placeholder map:** kept in `sessionStorage` and never transmitted anywhere.
+- **Minimal permissions only:** `storage` (no `<all_urls>`, no extra `host_permissions`).
+- **Isolated-world placeholder map:** stored strictly in extension isolated-world memory (never `window.sessionStorage`), unreachable by host page scripts or XSS, and cleared on SPA navigation.
 - See [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md) for the full permissions justification and privacy disclosure.
 
 ---
